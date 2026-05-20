@@ -1,0 +1,27 @@
+{
+  "name": "ai-shopping-concierge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:web": "pnpm --filter @aishop/web dev",
+    "dev:api": "pnpm --filter @aishop/api dev",
+    "build": "turbo build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "turbo typecheck",
+    "lint": "turbo lint",
+    "prisma:generate": "pnpm --filter @aishop/db prisma:generate",
+    "prisma:migrate": "pnpm --filter @aishop/db prisma:migrate"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "@vitejs/plugin-react": "^4.3.4",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.3",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^2.1.8"
+  }
+}

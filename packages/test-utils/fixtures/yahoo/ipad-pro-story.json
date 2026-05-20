@@ -1,0 +1,22 @@
+{
+  "name": "Apple iPad Pro M5 13インチ 512GB Wi-Fi",
+  "price": 194000,
+  "url": "https://shopping.yahoo.co.jp/demo/ipad-pro-m5-13-512",
+  "code": "yahoo-ipad-pro-m5-13-512",
+  "janCode": "4549995000001",
+  "shipping": {
+    "code": 2,
+    "name": "送料無料"
+  },
+  "point": {
+    "lyLimitedBonusAmount": 3500,
+    "lyLimitedBonusTimes": 2
+  },
+  "seller": {
+    "name": "Yahoo デモストア",
+    "review": {
+      "rate": 4.4,
+      "count": 1200
+    }
+  }
+}

@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform {
+  amazon
+  rakuten
+  yahoo
+  yodobashi
+  other
+}
+
+enum Confidence {
+  high
+  medium
+  low
+}
+
+enum ExpirationRisk {
+  low
+  medium
+  high
+}
+
+enum SearchStatus {
+  queued
+  running
+  completed
+  failed
+}
+
+enum SortMode {
+  recommended
+  lowest_display_price
+  lowest_out_of_pocket
+  lowest_effective_price
+  highest_rewards
+  fastest_delivery
+}
+
+enum RewardType {
+  store_point
+  platform_point
+  campaign_point
+  credit_card_reward
+  coupon
+  cashback
+}
+
+enum PointCurrency {
+  rakuten_point
+  yodobashi_point
+  paypay_point
+  amazon_point
+  yen
+}
+
+model UserPreference {
+  id                  String   @id @default(cuid())
+  language            String   @default("auto")
+  defaultRegion       String?
+  acceptsUsed         Boolean  @default(false)
+  pointValueRakuten   Float    @default(1)
+  pointValuePayPay    Float    @default(1)
+  pointValueAmazon    Float    @default(1)
+  pointValueYodobashi Float    @default(1)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model SearchSession {
+  id              String              @id @default(cuid())
+  rawQuery        String
+  language        String              @default("auto")
+  status          SearchStatus        @default(queued)
+  sortMode        SortMode            @default(recommended)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  intent          SearchIntent?
+  rawOffers       RawProviderOffer[]
+  offers          ProductOffer[]
+  recommendations Recommendation[]
+
+  @@index([createdAt])
+}
+
+model SearchIntent {
+  id                 String        @id @default(cuid())
+  sessionId          String        @unique
+  session            SearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  productName        String
+  brand              String?
+  model              String?
+  budgetMin          Int?
+  budgetMax          Int?
+  acceptsUsed        Boolean       @default(false)
+  valuesPoints       Boolean       @default(true)
+  valuesFastDelivery Boolean       @default(false)
+  language           String        @default("auto")
+  confidence         Confidence    @default(medium)
+  rawJson            Json
+}
+
+model RawProviderOffer {
+  id         String        @id @default(cuid())
+  sessionId  String
+  session    SearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  provider   Platform
+  externalId String
+  rawJson    Json
+  fetchedAt  DateTime      @default(now())
+
+  @@index([sessionId])
+  @@index([provider, externalId])
+}
+
+model ProductGroup {
+  id              String         @id @default(cuid())
+  normalizedTitle String
+  brand           String?
+  model           String?
+  janCode         String?
+  fingerprint     String         @unique
+  confidence      Confidence     @default(medium)
+  offers          ProductOffer[]
+
+  @@index([janCode])
+}
+
+model ProductOffer {
+  id                      String           @id @default(cuid())
+  sessionId               String
+  session                 SearchSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  provider                Platform
+  externalId              String
+  productGroupId          String?
+  productGroup            ProductGroup?    @relation(fields: [productGroupId], references: [id])
+  title                   String
+  url                     String
+  imageUrl                String?
+  brand                   String?
+  model                   String?
+  janCode                 String?
+  price                   Int
+  shippingFee             Int
+  immediateCouponDiscount Int              @default(0)
+  outOfPocketPrice        Int
+  estimatedRewardValue    Int
+  adjustedRewardValue     Int
+  effectivePrice          Int
+  deliveryEstimate        String?
+  deliveryDays            Int?
+  shopName                String?
+  shopRating              Float?
+  confidence              Confidence       @default(medium)
+  warningsJson            Json             @default("[]")
+  fetchedAt               DateTime         @default(now())
+  rewards                 Reward[]
+  recommendations         Recommendation[]
+
+  @@index([sessionId])
+  @@index([provider, externalId])
+  @@index([productGroupId])
+  @@index([effectivePrice])
+}
+
+model Reward {
+  id                String          @id @default(cuid())
+  offerId           String
+  offer             ProductOffer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  type              RewardType
+  label             String
+  rate              Float?
+  amount            Int?
+  pointCurrency     PointCurrency?
+  estimatedYenValue Int
+  usabilityFactor   Float
+  expirationRisk    ExpirationRisk?
+  confidence        Confidence      @default(medium)
+}
+
+model Recommendation {
+  id             String        @id @default(cuid())
+  sessionId      String
+  session        SearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  offerId        String
+  offer          ProductOffer  @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  sortMode       SortMode
+  rank           Int
+  score          Float
+  reason         String
+  warningsJson   Json          @default("[]")
+  createdAt      DateTime      @default(now())
+
+  @@index([sessionId, sortMode])
+}
